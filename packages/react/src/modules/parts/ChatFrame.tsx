@@ -32,9 +32,13 @@ function RoundButton({ label, onClick, children }: { label: string; onClick: () 
   );
 }
 
-function FrameHeader({ chat, title, titleId, onClose }: Omit<ChatFrameProps, 'module' | 'fieldRef'>) {
+function FrameHeader({ chat, title, titleId, onClose, fieldRef }: Omit<ChatFrameProps, 'module'>) {
   const { moduleMessages } = useAiConnect();
   const started = chat.turns.length > 0 || Boolean(chat.pendingQuestion);
+  const reset = () => {
+    chat.reset();
+    fieldRef.current?.focus();
+  };
   return (
     <header className="aic-head">
       <div className="aic-head-text">
@@ -42,7 +46,7 @@ function FrameHeader({ chat, title, titleId, onClose }: Omit<ChatFrameProps, 'mo
         <AccountBadge live={chat.busy} />
       </div>
       {started ? (
-        <RoundButton label={moduleMessages.newChat} onClick={chat.reset}><NewChatIcon /></RoundButton>
+        <RoundButton label={moduleMessages.newChat} onClick={reset}><NewChatIcon /></RoundButton>
       ) : null}
       {onClose ? <RoundButton label={moduleMessages.close} onClick={onClose}><CloseIcon /></RoundButton> : null}
     </header>
@@ -57,7 +61,7 @@ export function ChatFrame({ module, chat, fieldRef, ...header }: ChatFrameProps)
   return (
     <ModuleAnalytics.Provider value={module.analytics}>
       <DropZone policy={attachments.policy} onFiles={attachments.add}>
-        <FrameHeader chat={chat} {...header} />
+        <FrameHeader chat={chat} fieldRef={fieldRef} {...header} />
         <Conversation chat={chat} intro={module.intro ?? moduleMessages.intro} suggestions={module.suggestions}
           toolLabels={module.toolLabels} renderToolResults={module.renderToolResults} />
         <Composer busy={chat.busy} placeholder={module.placeholder ?? moduleMessages.placeholder} onSend={chat.ask}
